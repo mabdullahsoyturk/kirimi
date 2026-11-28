@@ -47,6 +47,7 @@ cargo fmt --all --check
 | `tests` | API tests and Hypothesis differential tests against `multipart` |
 | `fuzz` | cargo-fuzz targets, dictionary and seed corpus script |
 | `bench` | Benchmark scripts and the multipart_bench runner |
+| `examples` | Runnable servers for the WSGI, blocking and non-blocking APIs |
 
 ## Design notes
 

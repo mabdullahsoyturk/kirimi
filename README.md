@@ -71,6 +71,17 @@ with PushMultipartParser(boundary) as parser:
 blocking and async `read` functions. See the
 [multipart documentation](https://multipart.readthedocs.io/) for the full API.
 
+Runnable servers for each of these, with limits and error handling, are in
+[examples](https://github.com/mabdullahsoyturk/kirimi/tree/master/examples):
+
+- [`wsgi_app.py`](https://github.com/mabdullahsoyturk/kirimi/blob/master/examples/wsgi_app.py):
+  `parse_form_data` in a WSGI application that saves the uploads.
+- [`streaming.py`](https://github.com/mabdullahsoyturk/kirimi/blob/master/examples/streaming.py):
+  `MultipartParser` reading part by part from an `http.server` socket.
+- [`non_blocking.py`](https://github.com/mabdullahsoyturk/kirimi/blob/master/examples/non_blocking.py):
+  `PushMultipartParser` in an asyncio server that hashes uploads as they
+  arrive, without buffering.
+
 ## Performance
 
 Throughput relative to `multipart` 2.0.1 in
