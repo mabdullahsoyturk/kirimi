@@ -1,0 +1,93 @@
+# The same app twice, one Deployment per multipart parser. Both run on the app
+# node; only the one being measured gets traffic.
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-python-multipart
+spec:
+  selector: {app: app-python-multipart}
+  ports:
+    - port: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-python-multipart
+  labels: {bench/parser: python-multipart}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: app-python-multipart}
+  template:
+    metadata:
+      labels: {app: app-python-multipart, bench/parser: python-multipart}
+    spec:
+      nodeSelector: {bench/role: app}
+      containers:
+        - name: app
+          image: kirimi-bench-app:dev
+          imagePullPolicy: Never
+          env:
+            - {name: MULTIPART_PARSER, value: python-multipart}
+            - {name: MONGO_URL, value: "mongodb://mongo:27017"}
+          ports:
+            - containerPort: 8000
+          # Guaranteed QoS: one CPU per pod, enforced by the CFS quota.
+          resources:
+            requests: {cpu: "1", memory: 1Gi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        # Spooled uploads (> 1 MB) go to the node's disk.
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-kirimi
+spec:
+  selector: {app: app-kirimi}
+  ports:
+    - port: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-kirimi
+  labels: {bench/parser: kirimi}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: app-kirimi}
+  template:
+    metadata:
+      labels: {app: app-kirimi, bench/parser: kirimi}
+    spec:
+      nodeSelector: {bench/role: app}
+      containers:
+        - name: app
+          image: kirimi-bench-app:dev
+          imagePullPolicy: Never
+          env:
+            - {name: MULTIPART_PARSER, value: kirimi}
+            - {name: MONGO_URL, value: "mongodb://mongo:27017"}
+          ports:
+            - containerPort: 8000
+          # Guaranteed QoS: one CPU per pod, enforced by the CFS quota.
+          resources:
+            requests: {cpu: "1", memory: 1Gi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        # Spooled uploads (> 1 MB) go to the node's disk.
+        - name: tmp
+          emptyDir: {}

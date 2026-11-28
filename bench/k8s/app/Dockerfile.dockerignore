@@ -1,0 +1,10 @@
+*
+!Cargo.toml
+!Cargo.lock
+!pyproject.toml
+!README.md
+!LICENSE
+!crates/
+!python/
+!bench/k8s/app/
+**/__pycache__

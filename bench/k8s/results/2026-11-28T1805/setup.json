@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-28T18:05:08",
+  "repository": "dd0367c-dirty",
+  "rates": [
+    500,
+    800
+  ],
+  "parsers": [
+    "python-multipart",
+    "kirimi"
+  ],
+  "duration_s": 50,
+  "rounds": 2,
+  "mix": {
+    "read": 40,
+    "comment": 35,
+    "profile": 15,
+    "document": 10
+  },
+  "client_rtt_ms": 50,
+  "client_jitter_ms": 0,
+  "client_uplink": "20mbit",
+  "db_rtt_ms": 1,
+  "cpusets": {
+    "kirimi-bench-worker": "2-5",
+    "kirimi-bench-worker2": "6-7",
+    "kirimi-bench-worker3": "8-15",
+    "kirimi-bench-control-plane": "0-1"
+  },
+  "nodes": {
+    "app": "kirimi-bench-worker",
+    "db": "kirimi-bench-worker2",
+    "loadgen": "kirimi-bench-worker3"
+  }
+}

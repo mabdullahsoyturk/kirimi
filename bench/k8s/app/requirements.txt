@@ -1,0 +1,6 @@
+fastapi==0.165.0
+starlette==1.10.0
+pydantic==2.14.4
+python-multipart==0.0.34
+pymongo==4.20.2
+uvicorn[standard]==0.55.0

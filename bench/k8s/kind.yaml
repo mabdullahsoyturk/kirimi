@@ -1,0 +1,18 @@
+# One node per component, so that each can be pinned to its own CPUs (run.py
+# does this with `docker update --cpuset-cpus`) and traffic between them
+# crosses a (shaped) network interface.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: kirimi-bench
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.34.0
+  - role: worker
+    image: kindest/node:v1.34.0
+    labels: {bench/role: app}
+  - role: worker
+    image: kindest/node:v1.34.0
+    labels: {bench/role: db}
+  - role: worker
+    image: kindest/node:v1.34.0
+    labels: {bench/role: loadgen}

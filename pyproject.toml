@@ -109,3 +109,7 @@ ignore = ["E501"]
 # Resolve `kirimi` from the source tree, so type checking does not
 # need the compiled extension.
 root = ["python", "."]
+
+[tool.ty.src]
+# Its dependencies (FastAPI, pymongo) are installed in its container image only.
+exclude = ["bench/k8s/app"]
