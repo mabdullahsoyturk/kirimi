@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-28T18:25:52",
+  "measured_client_rtt_ms": 50.465022,
+  "repository": "268982d-dirty",
+  "rates": [
+    500,
+    800
+  ],
+  "parsers": [
+    "python-multipart",
+    "kirimi",
+    "kirimi-streaming"
+  ],
+  "duration_s": 35,
+  "rounds": 2,
+  "mix": {
+    "read": 40,
+    "comment": 35,
+    "profile": 15,
+    "document": 10
+  },
+  "client_rtt_ms": 50,
+  "client_jitter_ms": 0,
+  "client_uplink": "20mbit",
+  "db_rtt_ms": 1,
+  "cpusets": {
+    "kirimi-bench-worker2": "6-7",
+    "kirimi-bench-control-plane": "0-1",
+    "kirimi-bench-worker3": "8-15",
+    "kirimi-bench-worker": "2-5"
+  },
+  "nodes": {
+    "app": "kirimi-bench-worker",
+    "db": "kirimi-bench-worker2",
+    "loadgen": "kirimi-bench-worker3"
+  }
+}

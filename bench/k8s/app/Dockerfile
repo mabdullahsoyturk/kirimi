@@ -19,7 +19,7 @@ COPY bench/k8s/app/requirements.txt /tmp/requirements.txt
 RUN --mount=type=bind,from=wheel,source=/dist,target=/dist \
     pip install --no-cache-dir --root-user-action=ignore -r /tmp/requirements.txt /dist/*.whl
 WORKDIR /app
-COPY bench/k8s/app/main.py bench/k8s/app/kirimi_starlette.py ./
+COPY bench/k8s/app/main.py bench/k8s/app/common.py bench/k8s/app/kirimi_starlette.py bench/k8s/app/streaming.py ./
 USER 1000
 EXPOSE 8000
 # One process per pod; Kubernetes scales replicas. No access log, as in most

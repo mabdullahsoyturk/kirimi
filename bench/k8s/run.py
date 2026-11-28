@@ -26,7 +26,7 @@ CONTEXT = f"kind-{CLUSTER}"
 APP_IMAGE = "kirimi-bench-app:dev"
 LOADGEN_IMAGE = "kirimi-bench-loadgen:dev"
 MONGO_IMAGE = "mongo:8.0.38"
-PARSERS = ["python-multipart", "kirimi"]
+PARSERS = ["python-multipart", "kirimi", "kirimi-streaming"]  # app variants
 # Host CPUs of each kind node (docker --cpuset-cpus). The defaults suit a
 # 16-thread Intel 12th gen laptop: P-cores 0-7 (two threads each), E-cores
 # 8-15. The app node gets two P-cores for its two 1-CPU pods.
@@ -432,7 +432,7 @@ def main() -> None:
     p_bench.add_argument(
         "--rates", default="500,800", help="request rates (req/s), comma-separated"
     )
-    p_bench.add_argument("--duration", type=int, default=50, help="seconds per rate")
+    p_bench.add_argument("--duration", type=int, default=35, help="seconds per rate")
     p_bench.add_argument(
         "--warmup", type=int, default=10, help="warm-up seconds per parser (0: none)"
     )

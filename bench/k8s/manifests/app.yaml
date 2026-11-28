@@ -1,5 +1,5 @@
-# The same app twice, one Deployment per multipart parser. Both run on the app
-# node; only the one being measured gets traffic.
+# The same app three times, one Deployment per variant (see app/main.py). All
+# run on the app node; only the one being measured gets traffic.
 apiVersion: v1
 kind: Service
 metadata:
@@ -75,6 +75,52 @@ spec:
           imagePullPolicy: Never
           env:
             - {name: MULTIPART_PARSER, value: kirimi}
+            - {name: MONGO_URL, value: "mongodb://mongo:27017"}
+          ports:
+            - containerPort: 8000
+          # Guaranteed QoS: one CPU per pod, enforced by the CFS quota.
+          resources:
+            requests: {cpu: "1", memory: 1Gi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        # Spooled uploads (> 1 MB) go to the node's disk.
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-kirimi-streaming
+spec:
+  selector: {app: app-kirimi-streaming}
+  ports:
+    - port: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-kirimi-streaming
+  labels: {bench/parser: kirimi-streaming}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: app-kirimi-streaming}
+  template:
+    metadata:
+      labels: {app: app-kirimi-streaming, bench/parser: kirimi-streaming}
+    spec:
+      nodeSelector: {bench/role: app}
+      containers:
+        - name: app
+          image: kirimi-bench-app:dev
+          imagePullPolicy: Never
+          env:
+            - {name: MULTIPART_PARSER, value: kirimi-streaming}
             - {name: MONGO_URL, value: "mongodb://mongo:27017"}
           ports:
             - containerPort: 8000

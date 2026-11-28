@@ -11,7 +11,7 @@ and upload slowly.
 ```
                  loadgen node             app node                 db node
              ┌────────────────┐      ┌──────────────────┐      ┌───────────────┐
-             │ k6 (open model)│      │ app-<parser> ×2  │      │ MongoDB 8.0   │
+             │ k6 (open model)│      │ app-<variant> ×2 │      │ MongoDB 8.0   │
              │ fq: 20 Mbit/s  │─────▶│ FastAPI, uvicorn │─────▶│ (GridFS)      │
              │   per TCP flow │ 50 ms│ 1 CPU per pod    │ 1 ms │ 2 CPUs        │
              └────────────────┘  RTT └──────────────────┘  RTT └───────────────┘
@@ -25,15 +25,25 @@ and upload slowly.
 - **App** (`app/`): a document-sharing API written the way FastAPI apps
   usually are, with `Form()` and `File()` parameters, a bearer token checked
   against MongoDB on every request, and uploads copied to GridFS with a
-  SHA-256 of their content. Two Deployments of the same image, one per parser,
-  each with 2 pods of 1 CPU (CFS limit, Guaranteed QoS) running one uvicorn
-  process with uvloop and httptools.
+  SHA-256 of their content. Three Deployments of the same image, one per
+  variant, each with 2 pods of 1 CPU (CFS limit, Guaranteed QoS) running one
+  uvicorn process with uvloop and httptools.
   - `python-multipart`: Starlette's own parser.
   - `kirimi`: `app/kirimi_starlette.py` replaces Starlette's parser class with
     one built on `PushMultipartParser`. It produces the same `FormData`
     (verified on all generated bodies): `str` fields and `UploadFile`s in a
     `SpooledTemporaryFile` that rolls over to disk at 1 MB. Only the parser
     differs, not how the app handles uploads.
+  - `kirimi-streaming`: like `kirimi`, but the two upload endpoints
+    (`app/streaming.py`) read the body themselves with `PushMultipartParser`
+    and write the file to GridFS while it arrives, 255 KB chunk by chunk, with
+    no temporary file and no second pass over the data. The fields are
+    validated with the same rules afterwards, and an upload with invalid
+    fields is deleted again. pymongo's own GridFS writer buffers up to 32 MB
+    before it writes, so the endpoints write the chunks themselves, in the
+    standard GridFS format. Responses and stored files are the same as with
+    the other variants. This shows what the app gains from a streaming
+    design rather than from a faster parser alone.
 - **MongoDB** (`manifests/mongo.yaml`): a single `mongod` with 2 CPUs and a
   1 GB WiredTiger cache, data on the node's disk. The database is reset before
   every measurement (uploads and comments deleted, seeded users, sessions and
@@ -75,7 +85,7 @@ library.
 
 ```sh
 python bench/k8s/run.py up       # create the cluster, build and deploy (a few minutes)
-python bench/k8s/run.py bench    # about 10 minutes with the defaults
+python bench/k8s/run.py bench    # about 11 minutes with the defaults
 python bench/k8s/run.py down
 ```
 
