@@ -10,6 +10,17 @@ Entries are generated from the fragments in `changelog.d/` with
 
 <!-- towncrier release notes start -->
 
+## [0.2.0](https://github.com/mabdullahsoyturk/kirimi/releases/tag/v0.2.0) - 2026-11-28
+
+### Changed
+
+- `MultipartParser` writes parts that exceed the spool limit to the temporary file's descriptor directly on POSIX, without holding the GIL, instead of through the Python file object. This makes spooled uploads up to 10% faster.
+
+### Fixed
+
+- `MultipartParser` raises "Memory limit reached" regardless of how the input is split: a part that is spooled to disk now counts towards `memory_limit` with the `spool_limit` bytes it held in memory first, even if a single chunk takes it past the spool limit.
+
+
 ## [0.1.0](https://github.com/mabdullahsoyturk/kirimi/releases/tag/v0.1.0) - 2026-10-26
 
 ### Added
