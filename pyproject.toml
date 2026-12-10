@@ -28,7 +28,7 @@ Issues = "https://github.com/mabdullahsoyturk/kirimi/issues"
 Benchmarks = "https://github.com/mabdullahsoyturk/kirimi/blob/master/bench/RESULTS.md"
 
 [dependency-groups]
-test = ["pytest", "hypothesis", "multipart==2.0.1"]
+test = ["pytest", "hypothesis", "multipart==2.0.2"]
 dev = ["maturin>=1.9,<2", { include-group = "test" }]
 # The test dependencies are needed by ty.
 lint = ["prek", "ruff", "ty", { include-group = "test" }]
